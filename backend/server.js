@@ -19,9 +19,11 @@ const PORT = process.env.PORT || 5000;
 
 const __dirname = path.resolve();
 
-app.use(express.json({ limit: "10mb" })); // allows you to parse the body of the request
+// Middleware
+app.use(express.json({ limit: "10mb" }));
 app.use(cookieParser());
 
+// API routes
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/cart", cartRoutes);
@@ -29,16 +31,18 @@ app.use("/api/coupons", couponRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/analytics", analyticsRoutes);
 
+// Serve frontend in production
 if (process.env.NODE_ENV === "production") {
-	app.use(express.static(path.join(__dirname, "/frontend/dist")));
+	app.use(express.static(path.join(__dirname, "frontend", "dist")));
 
-	app.get("/*", (req, res) => {
+	// ✅ Catch-all handler for SPA (works with Express v4 & v5)
+	app.use((req, res) => {
 		res.sendFile(path.join(__dirname, "frontend", "dist", "index.html"));
 	});
-
 }
 
+// Start server
 app.listen(PORT, () => {
-	console.log("Server is running on http://localhost:" + PORT);
+	console.log(`✅ Server is running on http://localhost:${PORT}`);
 	connectDB();
 });
